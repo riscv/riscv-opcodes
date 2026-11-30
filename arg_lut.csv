@@ -127,3 +127,6 @@
 "p_rs2_p", 24, 21
 "zvt_mtd16", 11, 8
 "zvt_mtd8", 11, 9
+"zvt_altfmt", 28, 28
+"zvt_vsew", 24, 23
+"zvt_mtwiden", 16, 15
