@@ -26,3 +26,10 @@ fcvt.h.wu fd rs1 24..20=1 31..27=0x1A rm       26..25=2 6..2=0x14 1..0=3
 $pseudo_op rv_zfh::fsgnj.h  fmv.h  fd fs1 fs2=fs1 31..27=0x04 14..12=0 26..25=2 6..2=0x14 1..0=3
 $pseudo_op rv_zfh::fsgnjx.h fabs.h fd fs1 fs2=fs1 31..27=0x04 14..12=2 26..25=2 6..2=0x14 1..0=3
 $pseudo_op rv_zfh::fsgnjn.h fneg.h fd fs1 fs2=fs1 31..27=0x04 14..12=1 26..25=2 6..2=0x14 1..0=3
+
+$import rv_zfhmin::flh
+$import rv_zfhmin::fsh
+$import rv_zfhmin::fcvt.s.h
+$import rv_zfhmin::fcvt.h.s
+$import rv_zfhmin::fmv.x.h
+$import rv_zfhmin::fmv.h.x

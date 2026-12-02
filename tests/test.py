@@ -258,6 +258,28 @@ class InstructionProcessingTest(unittest.TestCase):
                     self.assertEqual(int(instr_dict[name]["mask"], 16), mask)
                     self.assertIn("rv_zfbfmin", instr_dict[name]["extension"])
 
+    def test_zfh_includes_zfhmin_instructions(self):
+        """Test that Zfh includes the Zfhmin instructions without selecting Zfhmin"""
+        expected = {
+            "flh": (0x1007, 0x707F),
+            "fsh": (0x1027, 0x707F),
+            "fcvt_s_h": (0x40200053, 0xFFF0007F),
+            "fcvt_h_s": (0x44000053, 0xFFF0007F),
+            "fmv_x_h": (0xE4000053, 0xFFF0707F),
+            "fmv_h_x": (0xF4000053, 0xFFF0707F),
+        }
+        for xlen in (32, 64):
+            extensions = ["rv_i", f"rv{xlen}_i", "rv_zicsr", "rv_f", "rv_zfh"]
+            if xlen == 64:
+                extensions += ["rv64_f", "rv64_zfh"]
+            instr_dict = create_inst_dict(extensions)
+            for name, (match, mask) in expected.items():
+                with self.subTest(xlen=xlen, instruction=name):
+                    self.assertIn(name, instr_dict)
+                    self.assertEqual(int(instr_dict[name]["match"], 16), match)
+                    self.assertEqual(int(instr_dict[name]["mask"], 16), mask)
+                    self.assertIn("rv_zfh", instr_dict[name]["extension"])
+
     def test_read_extension_file(self):
         """
         Check that read_extension_file works.
