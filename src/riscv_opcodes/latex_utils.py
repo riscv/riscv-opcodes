@@ -163,7 +163,12 @@ def make_latex_table():
         caption = "\\caption{Instruction listing for RISC-V}"
         type_list = ["R-type", "R4-type", "I-type", "S-type"]
         dataset_list = [
-            (["_zfh", "_d_zfh", "_q_zfh"], "RV32Zfh Standard Extension", [], False)
+            (
+                ["_zfh", "_d_zfhmin", "_q_zfhmin"],
+                "RV32Zfh Standard Extension",
+                [],
+                False,
+            )
         ]
         dataset_list.append(
             (
