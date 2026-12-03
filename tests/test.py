@@ -330,6 +330,18 @@ class InstructionProcessingTest(unittest.TestCase):
                 self.assertEqual(rv64[name]["match"], match)
                 self.assertEqual(rv64[name]["mask"], mask)
 
+    def test_zicfiss_ssamoswap_widths(self):
+        """Test that ssamoswap.d is RV64-only"""
+        rv32 = create_inst_dict(["rv_zicfiss"])
+        self.assertIn("ssamoswap_w", rv32)
+        self.assertNotIn("ssamoswap_d", rv32)
+
+        rv64 = create_inst_dict(["rv_zicfiss", "rv64_zicfiss"])
+        self.assertEqual(set(rv64), rv32.keys() | {"ssamoswap_d"})
+        self.assertEqual(rv64["ssamoswap_d"]["extension"], ["rv64_zicfiss"])
+        self.assertEqual(rv64["ssamoswap_d"]["match"], "0x4800302f")
+        self.assertEqual(rv64["ssamoswap_d"]["mask"], "0xf800707f")
+
 
 class FloatingPointOperandNamingTest(unittest.TestCase):
     """Floating-point operands use fd/fs# names - see issue #190"""
