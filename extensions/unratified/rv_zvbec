@@ -1,0 +1,9 @@
+# Zvbec - Vector Bit Expansion and Compression
+
+# Vector Bit Compress
+vbcompress.vv  31..26=0x08 vm vs2 vs1 14..12=0x0 vd 6..0=0x57
+vbcompress.vx  31..26=0x08 vm vs2 rs1 14..12=0x4 vd 6..0=0x57
+
+# Vector Bit Expand
+vbexpand.vv    31..26=0x0d vm vs2 vs1 14..12=0x0 vd 6..0=0x57
+vbexpand.vx    31..26=0x0d vm vs2 rs1 14..12=0x4 vd 6..0=0x57
