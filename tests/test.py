@@ -2,10 +2,14 @@
 
 import copy
 import logging
+import os
 import pathlib
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from riscv_opcodes.c_utils import git_short_hash, make_c
 from riscv_opcodes.shared_utils import (
     InstrDict,
     add_segmented_vls_insn,
@@ -394,6 +398,61 @@ class FloatingPointOperandNamingTest(unittest.TestCase):
         self.assertEqual(latex_mapping["fd_p"], latex_mapping["rd_p"])
         self.assertEqual(latex_mapping["fs2_p"], latex_mapping["rs2_p"])
         self.assertEqual(latex_mapping["c_fs2"], latex_mapping["c_rs2"])
+
+
+class GitShortHashTest(unittest.TestCase):
+    """make_c() must not depend on git being available."""
+
+    def test_returns_short_hash(self):
+        done = Mock(returncode=0, stdout="abc1234\n", stderr="")
+        with patch("riscv_opcodes.c_utils.subprocess.run", return_value=done) as run:
+            self.assertEqual(git_short_hash(), "abc1234")
+        self.assertEqual(run.call_args[0][0], ["git", "log", "-1", "--format=%h"])
+        self.assertTrue(run.call_args[1]["capture_output"])
+
+    def test_git_missing(self):
+        with patch("riscv_opcodes.c_utils.subprocess.run", side_effect=FileNotFoundError):
+            self.assertEqual(git_short_hash(), "")
+
+    def test_git_missing_with_default(self):
+        with patch("riscv_opcodes.c_utils.subprocess.run", side_effect=OSError):
+            self.assertEqual(git_short_hash("unknown"), "unknown")
+
+    def test_not_a_repository(self):
+        done = Mock(returncode=128, stdout="", stderr="fatal: not a git repository")
+        with patch("riscv_opcodes.c_utils.subprocess.run", return_value=done):
+            self.assertEqual(git_short_hash(), "")
+
+    def test_timeout(self):
+        expired = subprocess.TimeoutExpired(cmd="git", timeout=5)
+        with patch("riscv_opcodes.c_utils.subprocess.run", side_effect=expired):
+            self.assertEqual(git_short_hash("unknown"), "unknown")
+
+    def _render_header(self, hash_value):
+        instr_dict = {"add": {"match": "0x33", "mask": "0xfe00707f"}}
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                with patch(
+                    "riscv_opcodes.c_utils.git_short_hash", return_value=hash_value
+                ):
+                    make_c(instr_dict)
+                text = pathlib.Path("encoding.out.h").read_text(encoding="utf-8")
+            finally:
+                os.chdir(cwd)
+        lines = [line for line in text.splitlines() if "riscv/riscv-opcodes" in line]
+        self.assertEqual(len(lines), 1)
+        return lines[0]
+
+    def test_header_with_hash(self):
+        line = self._render_header("abc1234")
+        self.assertTrue(line.endswith("(abc1234)"), line)
+
+    def test_header_without_hash(self):
+        line = self._render_header("")
+        self.assertFalse(line.endswith("()"), line)
+        self.assertTrue(line.rstrip().endswith("riscv-opcodes"), line)
 
 
 if __name__ == "__main__":
