@@ -195,6 +195,67 @@ make encoding.out.h  EXTENSIONS='rv*_i rv*_m'
 ```
 You can use the `clean` target to remove all artifacts.
 
+### Using `mask` and `match` to encode and decode instructions
+
+The `mask` and `match` fields describe the fixed bits of an instruction:
+
+- `mask` has a `1` at each fixed bit position and a `0` at each variable bit position.
+- `match` contains the expected values of the fixed bits, with variable bits set to `0`.
+
+To encode an instruction, initialize the instruction word using **`match`**, not
+`mask`, and insert the operand values into their corresponding bit positions.
+To identify an instruction during decoding, compare the masked instruction word
+with `match`: `(instruction & mask) == match`.
+
+For example, generate the instruction dictionary for the base integer instructions
+from the repository root:
+
+```bash
+uv run riscv_opcodes -c "rv_i"
+```
+
+The generated `instr_dict.json` contains an entry for `add` with `mask` equal to
+`0xfe00707f` and `match` equal to `0x33`. The register field positions for this
+instruction can be obtained from `arg_lut.csv`: `rd` occupies bits 11:7, `rs1`
+occupies bits 19:15, and `rs2` occupies bits 24:20.
+
+The following Python example encodes `add x5, x6, x7`, checks its fixed bits,
+and extracts the register operands:
+
+```python
+import json
+
+with open("instr_dict.json", encoding="utf-8") as f:
+    instructions = json.load(f)
+
+mask = int(instructions["add"]["mask"], 16)
+match = int(instructions["add"]["match"], 16)
+
+# Encode add x5, x6, x7.
+rd, rs1, rs2 = 5, 6, 7
+if not all(0 <= reg < 32 for reg in (rd, rs1, rs2)):
+    raise ValueError("Register numbers must be between 0 and 31")
+instruction = match | (rd << 7) | (rs1 << 15) | (rs2 << 20)
+assert instruction == 0x007302b3
+
+# Check the ADD encoding and extract its operands.
+assert (instruction & mask) == match
+rd = (instruction >> 7) & 0x1f
+rs1 = (instruction >> 15) & 0x1f
+rs2 = (instruction >> 20) & 0x1f
+assert (rd, rs1, rs2) == (5, 6, 7)
+
+# SUB x5, x6, x7 has a different funct7 field and does not match ADD.
+assert (0x407302b3 & mask) != match
+```
+
+The operand shifts in this example apply specifically to the R-type `add`
+instruction. Other instructions may have different operand layouts or split
+immediate fields; use their corresponding field definitions and the ISA
+specification when constructing their encodings. A mask/match comparison only
+checks fixed encoding bits, so other instruction legality constraints and
+potentially overlapping instruction aliases must be handled separately.
+
 ## Adding a new extension
 
 To add a new extension of instructions, create an appropriate `rv*` file based on the policy defined in [File Structure](#file-naming-policy). Run `make` from the root directory to ensure that all checks pass and all artifacts are created correctly. A successful run should print the following log on the terminal:
