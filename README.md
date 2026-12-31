@@ -109,6 +109,8 @@ Once the above checks are passed for a regular instruction, we then create a dic
   - mask : a 32-bit hex value indicating the bits of the encodings that must be checked for legality of that instruction
   - match : a 32-bit hex value indicating the values the encoding must take for the bits which are set as 1 in the mask above
   - variable_fields : This is list of args required by the instruction
+  - is_pseudo: Indicates whether an entry is defined as a pseudo-instruction.
+  - parent: Name of the underlying instruction, or null for regular instructions.
 
 The above dictionary elements are added to a main `instr_dict` dictionary under the instruction node. This process continues until all regular
 instructions have been processed. In the second pass, we now process the `$pseudo_op` instructions. Here, we first check if the *base-instruction* of

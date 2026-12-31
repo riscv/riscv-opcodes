@@ -342,6 +342,20 @@ class InstructionProcessingTest(unittest.TestCase):
         self.assertEqual(rv64["ssamoswap_d"]["match"], "0x4800302f")
         self.assertEqual(rv64["ssamoswap_d"]["mask"], "0xf800707f")
 
+    def test_pseudo_instruction_metadata(self):
+        instr_dict = create_inst_dict(["rv_i"], include_pseudo=True)
+
+        # Test regular instruction
+        self.assertIs(instr_dict["add"]["is_pseudo"], False)
+        self.assertIsNone(instr_dict["add"]["parent"])
+
+        # Test pseudo-instruction
+        self.assertIs(instr_dict["mv"]["is_pseudo"], True)
+        self.assertEqual(instr_dict["mv"]["parent"], "addi")
+
+        # Test another pseudo-instruction
+        self.assertIs(instr_dict["nop"]["is_pseudo"], True)
+        self.assertEqual(instr_dict["nop"]["parent"], "addi")
 
 class FloatingPointOperandNamingTest(unittest.TestCase):
     """Floating-point operands use fd/fs# names - see issue #190"""
