@@ -162,6 +162,8 @@ class SingleInstr(TypedDict):
     extension: "list[str]"
     match: str
     mask: str
+    is_pseudo: bool
+    parent: Optional[str]
 
 
 InstrDict = Dict[str, SingleInstr]
@@ -220,6 +222,8 @@ def process_enc_line(line: str, ext: str) -> "tuple[str, SingleInstr]":
         "extension": [os.path.basename(ext)],
         "match": match,
         "mask": mask,
+        "is_pseudo": False,
+        "parent" : None
     }
 
 
@@ -469,6 +473,8 @@ def process_pseudo_instructions(
         validate_instruction_in_extension(orig_inst, ext_file, file_name, pseudo_inst)
 
         name, single_dict = process_enc_line(f"{pseudo_inst} {line_content}", file_name)
+        single_dict["is_pseudo"] = True
+        single_dict["parent"] = orig_inst
         if (
             orig_inst.replace(".", "_") not in instr_dict
             or include_pseudo
